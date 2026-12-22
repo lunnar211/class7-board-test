@@ -148,9 +148,14 @@ natikaji:['Aaditi Aryal','Aditi Aryal','Anmol Shrestha','Anubhav Dahal','Bhuwan 
 const SECNAME={premdhoj:'Premdhoj',natikaji:'Natikaji'};
 let sec='premdhoj',current=null,timerInt=null,seconds=0;
 function load(s){
- let students=JSON.parse(localStorage.getItem('c7_'+s+'_students')||'[]');
- let results=JSON.parse(localStorage.getItem('c7_'+s+'_results')||'[]');
- if(!students.length)students=DEFAULTS[s].map((name,i)=>({roll:i+1,name}));
+ let students=[],results=[];
+ try{students=JSON.parse(localStorage.getItem('c7_'+s+'_students')||'[]');if(!Array.isArray(students))students=[];}catch(e){students=[];}
+ try{results=JSON.parse(localStorage.getItem('c7_'+s+'_results')||'[]');if(!Array.isArray(results))results=[];}catch(e){results=[];}
+ // Always restore default names (keep extra students + results, never delete)
+ const merged=new Map(DEFAULTS[s].map((name,i)=>[norm(name),{roll:i+1,name}]));
+ let nextRoll=DEFAULTS[s].length+1;
+ for(const st of students){const k=norm(st.name);if(!k||merged.has(k))continue;let roll=+st.roll||nextRoll;if(roll<=DEFAULTS[s].length||[...merged.values()].some(x=>x.roll===roll))roll=nextRoll;merged.set(k,{roll,name:String(st.name).trim()});nextRoll=Math.max(nextRoll,roll+1);}
+ students=[...merged.values()];
  // Correct saved result rolls by name against current list; never delete results.
  results=results.map(r=>{const f=students.find(x=>norm(x.name)===norm(r.name));return f?{...r,roll:f.roll,name:f.name}:r;});
  return{students:students.sort(byRoll),results:results.sort(byRoll)};
