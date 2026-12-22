@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Class 7 Board Test — Premdhoj & Natikaji (20 Marks)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:0;background:#f4f6f8;color:#17202a}
+header{background:#1e3a8a;color:#fff;padding:18px;text-align:center}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.9}
+main{max-width:920px;margin:16px auto;padding:0 12px 40px}.card{background:#fff;border:1px solid #dde3e8;border-radius:12px;padding:18px;margin:14px 0}
+label{font-weight:600;display:block;margin:10px 0 5px}input,textarea,select{width:100%;padding:11px;border:1px solid #b9c4cc;border-radius:8px;font-size:16px}
+button{background:#1d4ed8;color:#fff;border:0;padding:11px 18px;border-radius:8px;font-size:15px;cursor:pointer;margin:6px 6px 0 0}
+button.alt{background:#334155}button.warn{background:#b91c1c}
+.roll{font-size:20px;font-weight:700;color:#1e3a8a;background:#dbeafe;padding:10px;border-radius:8px;margin-top:10px;display:none}
+.q{border-left:5px solid #1d4ed8;background:#f8fafc;padding:14px;border-radius:8px;margin:14px 0}.q b{font-size:16px}.marks{float:right;background:#1e3a8a;color:#fff;padding:2px 10px;border-radius:20px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid #dde3e8;padding:7px;text-align:left}th{background:#1e3a8a;color:#fff}
+.small{font-size:13px;color:#475569}.ok{color:#15803d;font-weight:700}.hide{display:none}
+.tabs button,.secs button{background:#e2e8f0;color:#17202a}.tabs button.on{background:#1e3a8a;color:#fff}
+.secs button{font-size:17px;padding:13px 26px}.secs button.on{background:#b45309;color:#fff}
+@media(max-width:640px){table{font-size:12px}th,td{padding:5px}}
+</style></head><body>
+<header><h1>Class 7 Board Test — Computer Science</h1><p>Premdhoj &amp; Natikaji Sections &nbsp;|&nbsp; 4 Questions × 5 Marks = 20 Marks &nbsp;|&nbsp; Reliance English Secondary School</p></header>
+<main>
+<div class="secs" style="text-align:center">
+<button id="secPremdhoj" class="on" onclick="setSection('premdhoj')">🟠 Premdhoj Section</button>
+<button id="secNatikaji" onclick="setSection('natikaji')">🔵 Natikaji Section</button>
+</div>
+<div class="tabs" style="margin-top:10px">
+<button id="tabStudent" class="on" onclick="showTab('student')">🧑‍🎓 Student Test</button>
+<button id="tabTeacher" onclick="showTab('teacher')">👨‍🏫 Teacher / Results / Excel</button>
+</div>
+
+<section id="student">
+<div class="card" id="startCard">
+<h2 id="secTitle"></h2>
+<label>Student Name (type your name)</label>
+<input id="stuName" list="nameList" placeholder="e.g. Ram Kumar Sharma" autocomplete="off" oninput="recognize()">
+<datalist id="nameList"></datalist>
+<div class="roll" id="rollBox"></div>
+<p class="small" id="secNote"></p>
+<button onclick="startTest()">▶ Start Test (4 Questions)</button>
+<button class="alt" onclick="downloadExcel()">⬇ Download Excel Anytime</button>
+<h3>Students Queue — kunai pani student lai kunai pani order ma bolauna click gara</h3>
+<div id="queue"></div>
+</div>
+<div class="card hide" id="testCard">
+<h2 id="testTitle"></h2><p class="small" id="timer"></p>
+<div id="questions"></div>
+<button onclick="submitTest()">✅ Submit Answers</button>
+</div>
+<div class="card hide" id="doneCard"></div>
+</section>
+
+<section id="teacher" class="hide">
+<div class="card">
+<h2 id="teacherTitle"></h2>
+<label>Student Name</label><input id="newName" placeholder="Student name lekha" onkeydown="if(event.key==='Enter')addStudent()">
+<label>Roll Number (auto)</label><input id="newRoll" type="number" min="1">
+<button onclick="addStudent()">➕ Add Student</button>
+<button class="alt" onclick="downloadExcel()">⬇ Download Excel Anytime</button>
+<div id="teacherQueue" style="margin-top:10px"></div>
+<hr><h2>Class List Import (dherai ekkai choti)</h2>
+<p class="small">Ek line ma ek student: <b>Roll, Name</b> &nbsp;wa&nbsp; <b>Name</b> matra (roll auto 1,2,3...). Paste garera Save gara. Roll change garnu pare yahi bata milchha.</p>
+<textarea id="classList" rows="8"></textarea>
+<button onclick="saveClassList()">💾 Save Class List</button>
+<span id="listMsg" class="ok"></span>
+</div>
+<div class="card">
+<h2 id="resTitle"></h2>
+<p class="small">Marks auto-check (keyword) bata aauchha — teacher le table ma marks change garna milchha, total auto update hunchha. Data yahi browser/device ma save hunchha, bich-bich ma Excel download gara.</p>
+<div style="overflow:auto"><table id="resTable"></table></div>
+<button onclick="downloadExcel()">⬇ This Section Excel (.xlsx)</button>
+<button onclick="downloadBothExcel()">⬇ Both Sections Excel (Premdhoj + Natikaji)</button>
+<button class="alt" onclick="downloadCSV()">⬇ Download CSV</button>
+<button class="warn" onclick="clearResults()">🗑 Clear This Section Results</button>
+</div>
+</section>
+</main>
+<script>
+// Original questions, only from provided Class 7 PNP chapters:
+// Ch1 Concept, Ch2 Types, Ch3 Hardware/Software, Ch4 OS/GUI, Ch5 MS Word,
+// Ch6 MS Excel, Ch10 Number System, Ch11 Cyber Law/Ethics, Ch12 Photoshop,
+// Ch14 Technology Today, Ch16 Programming Language, Ch17 Python
+const BANK=[
+{ch:"Ch 1 Computer Concept",q:"What is a computer? Write any four characteristics of a computer.",k:["electronic","data","process","speed","accuracy","storage","automatic","diligence"]},
+{ch:"Ch 1 Computer Concept",q:"Explain the working principle of a computer with input, process and output.",k:["input","process","output","cpu","data","information","storage","device"]},
+{ch:"Ch 1 Computer Concept",q:"Write any five uses of computers in our daily life.",k:["school","bank","hospital","office","communication","entertainment","business","education"]},
+{ch:"Ch 2 Types of Computer",q:"What are analog, digital and hybrid computers? Give one example of each.",k:["analog","digital","hybrid","speedometer","calculator","example","continuous","discrete"]},
+{ch:"Ch 2 Types of Computer",q:"Differentiate between supercomputer and mainframe computer.",k:["supercomputer","mainframe","fastest","large","weather","bank","processing","size"]},
+{ch:"Ch 2 Types of Computer",q:"What is a microcomputer? Write its types with examples.",k:["microcomputer","desktop","laptop","tablet","smartphone","personal","small","example"]},
+{ch:"Ch 3 Hardware & Software",q:"What is computer hardware and software? Give three examples of each.",k:["hardware","software","keyboard","monitor","windows","ms word","touch","program"]},
+{ch:"Ch 3 Hardware & Software",q:"What are input and output devices? Give three examples of each with their functions.",k:["keyboard","mouse","scanner","monitor","printer","speaker","input","output"]},
+{ch:"Ch 3 Hardware & Software",q:"Differentiate between system software and application software with examples.",k:["system","application","operating system","ms word","manage","task","example","windows"]},
+{ch:"Ch 4 Operating System & GUI",q:"What is an operating system? Write any four functions of an operating system.",k:["manage","hardware","file","memory","user","process","resource","boot"]},
+{ch:"Ch 4 Operating System & GUI",q:"What is GUI? Write any four advantages of GUI.",k:["graphical","icon","window","mouse","easy","menu","user friendly","picture"]},
+{ch:"Ch 4 Operating System & GUI",q:"What is a file and a folder? How do you create a new folder in Windows?",k:["file","folder","right click","new","create","name","store","organize"]},
+{ch:"Ch 5 MS Word",q:"What is word processing software? Write any four features of MS Word.",k:["document","type","edit","format","spell check","table","save","print"]},
+{ch:"Ch 5 MS Word",q:"How do you insert a table in MS Word? Write the steps.",k:["insert","table","row","column","click","select","document","steps"]},
+{ch:"Ch 5 MS Word",q:"Write the shortcut keys for Save, Copy, Paste, Cut and Print in MS Word.",k:["ctrl+s","ctrl+c","ctrl+v","ctrl+x","ctrl+p","save","copy","paste"]},
+{ch:"Ch 6 MS Excel",q:"What is a spreadsheet? Write any four uses of MS Excel.",k:["spreadsheet","row","column","cell","calculation","chart","formula","data"]},
+{ch:"Ch 6 MS Excel",q:"What is a cell, row and column in MS Excel? Explain with example.",k:["cell","row","column","address","a1","intersection","horizontal","vertical"]},
+{ch:"Ch 6 MS Excel",q:"Write formulas to find the sum and average of marks in cells B2 to B6 in MS Excel.",k:["sum","average","=sum","b2","b6","formula","=","range"]},
+{ch:"Ch 10 Number System",q:"Convert (101101)₂ into decimal and (45)₁₀ into binary. Show the steps.",k:["45","101101","2","power","remainder","divide","position","value"]},
+{ch:"Ch 10 Number System",q:"What is a number system? Explain binary, octal, decimal and hexadecimal with their base.",k:["base","2","8","10","16","digit","binary","hexadecimal"]},
+{ch:"Ch 10 Number System",q:"Add (1101)₂ + (1011)₂ and subtract (1110)₂ − (0101)₂. Show the working.",k:["11000","1001","carry","borrow","binary","add","subtract","result"]},
+{ch:"Ch 11 Cyber Law & Ethics",q:"What is cyber law? Why is cyber law important in Nepal?",k:["cyber law","internet","crime","punishment","electronic transactions act","2063","protect","rules"]},
+{ch:"Ch 11 Cyber Law & Ethics",q:"What is computer ethics? Write any four rules of computer ethics.",k:["ethics","right","wrong","privacy","copyright","password","respect","rules"]},
+{ch:"Ch 11 Cyber Law & Ethics",q:"What is cyber crime? Give any four examples of cyber crime.",k:["hacking","phishing","virus","fraud","identity","illegal","online","steal"]},
+{ch:"Ch 12 Photoshop",q:"What is Photoshop? Write any four uses of Photoshop.",k:["photo","edit","image","design","poster","retouch","graphics","color"]},
+{ch:"Ch 12 Photoshop",q:"What is a layer in Photoshop? Why are layers useful?",k:["layer","separate","edit","transparent","stack","image","change","organize"]},
+{ch:"Ch 12 Photoshop",q:"Write the steps to crop and resize an image in Photoshop.",k:["crop","resize","image size","tool","select","width","height","save"]},
+{ch:"Ch 14 Technology Today",q:"What is Artificial Intelligence (AI)? Write any four examples of AI in daily life.",k:["artificial intelligence","machine","learn","chatbot","voice assistant","recommendation","smart","example"]},
+{ch:"Ch 14 Technology Today",q:"What is IoT (Internet of Things)? Give any three examples.",k:["iot","internet","device","sensor","smart home","connect","watch","example"]},
+{ch:"Ch 14 Technology Today",q:"What is e-commerce? Write any two advantages and two disadvantages.",k:["online","buy","sell","internet","advantage","disadvantage","payment","delivery"]},
+{ch:"Ch 16 Programming Language",q:"What is a programming language? Explain machine, assembly and high-level language.",k:["machine","assembly","high-level","binary","mnemonic","english","python","translator"]},
+{ch:"Ch 16 Programming Language",q:"What is an algorithm and a flowchart? Write an algorithm to add two numbers.",k:["algorithm","flowchart","start","input","add","output","stop","steps"]},
+{ch:"Ch 17 Python",q:"Write a Python program to print your name and school name.",k:["print","name","school","python","quotation","output","program","()"]},
+{ch:"Ch 17 Python",q:"Write a Python program using a for loop to print numbers from 1 to 10.",k:["for","range","print","loop","1","11","in","i"]},
+{ch:"Ch 17 Python",q:"What is a variable in Python? Write a program to store two numbers and print their sum.",k:["variable","store","value","print","sum","+","assign","="]}
+];
+const $=id=>document.getElementById(id);
+const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
+const byRoll=(a,b)=>(+a.roll||0)-(+b.roll||0);
+// Student lists from Dipesh's Class 7 marks records (36 each section).
+// Roll = list order 1-36; teacher can correct any roll via Class List Import.
+const DEFAULTS={
+premdhoj:['Aagaman Basnet','Aarnav Poudel','Aarohi Pradhan','Adhrit Neupane','Agrima Tamang','Anjil Rai','Aron Rai','Bipasa Rai','Diplop Magar','Diya Shrestha','Harshika Magar','Ismika Gajmer','Kristina Limbu','Mahasus Magar','Neusan Ranahangcha…','Nirvik Babu Lingden','Pranjal Poudel','Prince Chaulagain','Prinsha Rai','Prisima Shrestha','Remon Magar','Ridam Limbu','Roman Dahal','Sabin Chapagain','Saimon Magar','Samriddhi Rijal','Sanjok Magar','Shisir Shrestha','Sogesh Tamang','Somiya Limbu','Soyam Rai','Stuti Kattle','Subasna Tamang','Tangsang Limbu','Trisala Lakandri','Usan Magar'],
+natikaji:['Aaditi Aryal','Aditi Aryal','Anmol Shrestha','Anubhav Dahal','Bhuwan Thapa','Bibasha Rai','Bidhan Khanal','Dilasha Rai','Dimango Dewan','Dimpal Shrestha','Drishya Dahal','Isha Limbu','Isha Tamang','Jenisha Rai','Kemun Gartoula','Mandip Siwakoti','Mandira Rai','Mingso Limbu','Nalish Magar','Neha Magar','Nibedika Budhathoki','Niman Rai','Nuhang Rai','Nulok Rai','Pawal B.K','Pujan Limbu','Rajkumar Khadka','Rehana Magar','Ridima Gurung','Rijan Bhujel','Samyog Poudel','Sangam Tamang','Sayad Banu Rai','Sudin Bardewa','Sushan Bardewa','Yudhir Bikram Rai']
+};
+const SECNAME={premdhoj:'Premdhoj',natikaji:'Natikaji'};
+let sec='premdhoj',current=null,timerInt=null,seconds=0;
+function load(s){
+ let students=JSON.parse(localStorage.getItem('c7_'+s+'_students')||'[]');
+ let results=JSON.parse(localStorage.getItem('c7_'+s+'_results')||'[]');
+ if(!students.length)students=DEFAULTS[s].map((name,i)=>({roll:i+1,name}));
+ // Correct saved result rolls by name against current list; never delete results.
+ results=results.map(r=>{const f=students.find(x=>norm(x.name)===norm(r.name));return f?{...r,roll:f.roll,name:f.name}:r;});
+ return{students:students.sort(byRoll),results:results.sort(byRoll)};
+}
+let data={premdhoj:load('premdhoj'),natikaji:load('natikaji')};
+const S=()=>data[sec].students, R=()=>data[sec].results;
+function saveAll(){for(const s of['premdhoj','natikaji']){data[s].students.sort(byRoll);data[s].results.sort(byRoll);
+ localStorage.setItem('c7_'+s+'_students',JSON.stringify(data[s].students));
+ localStorage.setItem('c7_'+s+'_results',JSON.stringify(data[s].results));}}
+function setSection(s){sec=s;current=null;clearInterval(timerInt);
+ $('secPremdhoj').classList.toggle('on',s==='premdhoj');$('secNatikaji').classList.toggle('on',s==='natikaji');
+ $('testCard').classList.add('hide');$('doneCard').classList.add('hide');$('startCard').classList.remove('hide');
+ $('stuName').value='';$('rollBox').style.display='none';refresh();}
+function refresh(){
+ $('secTitle').textContent='Class 7 — '+SECNAME[sec]+' Section';
+ $('teacherTitle').textContent='Add Students One by One — '+SECNAME[sec];
+ $('resTitle').textContent='All Students Result — '+SECNAME[sec];
+ $('secNote').textContent=SECNAME[sec]+' ka '+S().length+' students Roll 1–'+S().length+' order ma preload chhan. Name type garne bittikai Roll Number auto aauchha.';
+ $('nameList').innerHTML=S().map(s=>`<option value="${s.name}">`).join('');
+ $('classList').value=S().map(s=>s.roll+', '+s.name).join('\n');
+ renderQueue();renderResults();
+}
+function showTab(t){$('student').classList.toggle('hide',t!=='student');$('teacher').classList.toggle('hide',t!=='teacher');
+ $('tabStudent').classList.toggle('on',t==='student');$('tabTeacher').classList.toggle('on',t==='teacher');if(t==='teacher')refresh();}
+function doneRolls(){return new Set(R().map(r=>r.roll));}
+function renderQueue(){
+ const done=doneRolls();
+ $('queue').innerHTML=S().length?S().map(s=>`<button class="${done.has(s.roll)?'alt':''}" style="margin:4px" onclick="callStudent(${s.roll})">${done.has(s.roll)?'✅':'⏳'} Roll ${s.roll} — ${s.name}</button>`).join(''):'<p class="small">Teacher tab bata students add gara.</p>';
+ $('teacherQueue').innerHTML=S().map(s=>`<div style="padding:6px;border-bottom:1px solid #eee"><b>Roll ${s.roll}</b> — ${s.name} ${done.has(s.roll)?'✅ Done':'⏳ Pending'} <button style="padding:3px 10px" onclick="callStudent(${s.roll})">📣 Call</button> <button class="warn" style="padding:3px 10px" onclick="delStudent(${s.roll})">✕</button></div>`).join('');
+ const nr=$('newRoll');if(document.activeElement!==nr)nr.value=S().length?Math.max(...S().map(s=>+s.roll||0))+1:1;
+}
+function addStudent(){
+ const name=$('newName').value.trim();if(!name){alert('Name lekha');return;}
+ const ex=S().find(s=>norm(s.name)===norm(name));
+ if(ex){alert(ex.name+' already Roll '+ex.roll+' ma chha');$('newName').value='';return;}
+ let roll=+$('newRoll').value||(S().length?Math.max(...S().map(s=>+s.roll||0))+1:1);
+ if(S().some(s=>s.roll===roll))roll=Math.max(...S().map(s=>+s.roll||0))+1;
+ data[sec].students.push({roll,name});saveAll();refresh();$('newName').value='';$('newName').focus();
+}
+function delStudent(roll){if(confirm('Roll '+roll+' delete garne?')){data[sec].students=S().filter(s=>s.roll!==roll);saveAll();refresh();}}
+function callStudent(roll){const s=S().find(x=>x.roll===roll);if(!s)return;
+ showTab('student');$('doneCard').classList.add('hide');$('testCard').classList.add('hide');$('startCard').classList.remove('hide');
+ $('stuName').value=s.name;recognize();window.scrollTo(0,0);}
+function nextPending(){const d=doneRolls();return S().find(s=>!d.has(s.roll))||null;}
+function recognize(){
+ const name=$('stuName').value.trim(),box=$('rollBox');
+ if(!name){box.style.display='none';return null;}
+ let found=S().find(s=>norm(s.name)===norm(name));
+ if(!found){const p=S().filter(s=>norm(s.name).startsWith(norm(name))||norm(name).startsWith(norm(s.name)));if(p.length===1)found=p[0];}
+ box.style.display='block';
+ if(found){box.textContent='✅ '+SECNAME[sec]+' Roll Number: '+found.roll+'  —  '+found.name;return found;}
+ const next=S().length?Math.max(...S().map(s=>+s.roll||0))+1:1;
+ box.textContent='🆕 New student — Roll Number auto: '+next;return{roll:next,name,isNew:true};
+}
+function saveClassList(){
+ const lines=$('classList').value.split('\n').map(l=>l.trim()).filter(Boolean);let out=[],auto=1;
+ lines.forEach(l=>{const m=l.match(/^(\d+)\s*[,.\-)]\s*(.+)$/);
+  if(m){out.push({roll:+m[1],name:m[2].trim()});auto=Math.max(auto,+m[1]+1);}else out.push({roll:auto++,name:l});});
+ data[sec].students=out.sort(byRoll);
+ data[sec].results=R().map(r=>{const f=out.find(x=>norm(x.name)===norm(r.name));return f?{...r,roll:f.roll,name:f.name}:r;});
+ saveAll();refresh();$('listMsg').textContent=' Saved '+S().length+' students ✔';
+}
+function startTest(){
+ const name=$('stuName').value.trim();if(!name){alert('Pahila name lekha');return;}
+ let stu=recognize();
+ if(stu.isNew){data[sec].students.push({roll:stu.roll,name});saveAll();refresh();}
+ const shuffled=[...BANK].sort(()=>Math.random()-.5),picked=[],used=new Set();
+ for(const q of shuffled){if(picked.length<4&&!used.has(q.ch)){picked.push(q);used.add(q.ch);}}
+ current={sec,roll:stu.roll,name:stu.name||name,qs:picked};
+ seconds=0;$('startCard').classList.add('hide');$('doneCard').classList.add('hide');$('testCard').classList.remove('hide');
+ $('testTitle').textContent=SECNAME[sec]+' | Roll '+current.roll+' — '+current.name+'  |  Full Marks: 20';
+ $('questions').innerHTML=picked.map((q,i)=>`<div class="q"><span class="marks">5 Marks</span><b>Q${i+1}. [${q.ch}]</b><p>${q.q}</p><textarea id="ans${i}" rows="5" placeholder="Write your answer here..."></textarea></div>`).join('');
+ clearInterval(timerInt);timerInt=setInterval(()=>{seconds++;$('timer').textContent='⏱ Time: '+Math.floor(seconds/60)+' min '+(seconds%60)+' sec';},1000);
+ window.scrollTo(0,0);
+}
+function autoMark(ans,keys){const a=norm(ans);if(!a)return 0;
+ const hit=keys.filter(k=>a.includes(k.toLowerCase())).length;
+ let m=Math.round(hit/keys.length*5);if(a.length>80&&m<5)m=Math.min(5,m+1);return Math.max(0,Math.min(5,m));}
+function submitTest(){
+ if(!current)return;clearInterval(timerInt);
+ const answers=current.qs.map((q,i)=>$('ans'+i).value.trim());
+ if(answers.every(a=>!a)){alert('Kamti ma euta answer lekha');return;}
+ const marks=current.qs.map((q,i)=>autoMark(answers[i],q.k));
+ const total=marks.reduce((a,b)=>a+b,0);
+ const rec={section:SECNAME[current.sec],roll:current.roll,name:current.name,date:new Date().toLocaleString(),
+  q:current.qs.map(x=>x.q),a:answers,m:marks,total,time:Math.floor(seconds/60)+'m '+(seconds%60)+'s'};
+ data[current.sec].results.push(rec);saveAll();renderQueue();
+ $('testCard').classList.add('hide');$('doneCard').classList.remove('hide');
+ const nxt=nextPending();
+ $('doneCard').innerHTML=`<h2>✅ Submitted!</h2><p><b>${rec.section} | Roll ${rec.roll} — ${rec.name}</b></p>
+ <p>Auto-check marks: Q1 ${marks[0]}/5, Q2 ${marks[1]}/5, Q3 ${marks[2]}/5, Q4 ${marks[3]}/5</p>
+ <p style="font-size:22px"><b>Total: ${total} / 20</b></p>
+ <p class="small">Final marks teacher le check garera change garna sakchha. Result save bhayo ✔</p>
+ <button onclick="nextStudent()">▶ Next Student (auto)</button>
+ <button class="alt" onclick="downloadExcel()">⬇ Download Excel Now</button>
+ <p class="small">${nxt?'Next in order: Roll '+nxt.roll+' — '+nxt.name:SECNAME[sec]+' sabai students sakiyo 🎉 Excel download gara.'}</p>`;
+ current=null;
+}
+function nextStudent(){
+ $('doneCard').classList.add('hide');$('startCard').classList.remove('hide');
+ const nxt=nextPending();
+ if(nxt){$('stuName').value=nxt.name;recognize();}else{$('stuName').value='';$('rollBox').style.display='none';}
+ renderQueue();window.scrollTo(0,0);
+}
+function renderResults(){
+ const t=$('resTable');if(!t)return;
+ if(!R().length){t.innerHTML='<tr><td>No result yet. Student test sakepachhi yaha aauchha.</td></tr>';return;}
+ t.innerHTML='<tr><th>S.N.</th><th>Roll</th><th>Name</th><th>Q1/5</th><th>Q2/5</th><th>Q3/5</th><th>Q4/5</th><th>Total/20</th><th>Date</th><th></th></tr>'+
+ R().map((r,i)=>`<tr><td>${i+1}</td><td>${r.roll}</td><td>${r.name}</td>${
+  r.m.map((m,j)=>`<td><input type="number" min="0" max="5" value="${m}" style="width:52px;padding:4px" onchange="editMark(${i},${j},this.value)"></td>`).join('')
+ }<td><b>${r.total}</b></td><td>${r.date}</td><td><button class="warn" style="padding:4px 8px" onclick="delResult(${i})">✕</button></td></tr>`).join('');
+}
+function editMark(i,j,v){data[sec].results[i].m[j]=Math.max(0,Math.min(5,+v||0));data[sec].results[i].total=data[sec].results[i].m.reduce((a,b)=>a+b,0);saveAll();renderResults();}
+function delResult(i){if(confirm('Yo result delete garne?')){data[sec].results.splice(i,1);saveAll();refresh();}}
+function clearResults(){if(confirm(SECNAME[sec]+' sabai result delete garne? Excel download gareko chha?')){data[sec].results=[];saveAll();refresh();}}
+function rows(s){return [...data[s].results].sort(byRoll).map((r,i)=>({'S.N.':i+1,'Section':SECNAME[s],'Roll Number':r.roll,'Student Name':r.name,
+ 'Q1 Question':r.q[0],'Q1 Answer':r.a[0],'Q1 Marks (5)':r.m[0],
+ 'Q2 Question':r.q[1],'Q2 Answer':r.a[1],'Q2 Marks (5)':r.m[1],
+ 'Q3 Question':r.q[2],'Q3 Answer':r.a[2],'Q3 Marks (5)':r.m[2],
+ 'Q4 Question':r.q[3],'Q4 Answer':r.a[3],'Q4 Marks (5)':r.m[3],
+ 'Total Marks (20)':r.total,'Time Taken':r.time,'Date':r.date}));}
+const COLS=[{wch:6},{wch:12},{wch:12},{wch:24},{wch:40},{wch:40},{wch:11},{wch:40},{wch:40},{wch:11},{wch:40},{wch:40},{wch:11},{wch:40},{wch:40},{wch:11},{wch:14},{wch:11},{wch:20}];
+function sheet(s){const r=rows(s);const ws=XLSX.utils.json_to_sheet(r.length?r:[{'S.N.':'','Section':SECNAME[s],'Roll Number':'','Student Name':'No result yet'}]);ws['!cols']=COLS;return ws;}
+function downloadExcel(){
+ if(!R().length){alert(SECNAME[sec]+' result chhaina');return;}
+ if(window.XLSX){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheet(sec),'Class 7 '+SECNAME[sec]);
+  XLSX.writeFile(wb,'Class7-'+SECNAME[sec]+'-Board-Test-Results.xlsx');}else downloadCSV();
+}
+function downloadBothExcel(){
+ if(!data.premdhoj.results.length&&!data.natikaji.results.length){alert('Duwai section ma result chhaina');return;}
+ if(!window.XLSX){alert('Excel library load bhaena, CSV download gara');return;}
+ const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,sheet('premdhoj'),'Premdhoj');
+ XLSX.utils.book_append_sheet(wb,sheet('natikaji'),'Natikaji');
+ XLSX.writeFile(wb,'Class7-Premdhoj-Natikaji-Board-Test-Results.xlsx');
+}
+function downloadCSV(){
+ if(!R().length){alert(SECNAME[sec]+' result chhaina');return;}
+ const r=rows(sec),head=Object.keys(r[0]);
+ const csv='\ufeff'+head.join(',')+'\n'+r.map(o=>head.map(h=>'"'+String(o[h]??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ a.download='Class7-'+SECNAME[sec]+'-Board-Test-Results.csv';a.click();
+}
+saveAll();refresh();
+</script></body></html>
